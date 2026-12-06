@@ -1,0 +1,52 @@
+name: Tests and Compose smoke
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: education_test
+          POSTGRES_USER: education_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U education_test -d education_test"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: python scripts/init_env.py
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q
+      - name: Migrations and PostgreSQL tests
+        env:
+          DATABASE_URL: postgresql+psycopg://education_test@localhost:5432/education_test
+          TEST_DATABASE_URL: postgresql+psycopg://education_test@localhost:5432/education_test
+        run: |
+          alembic upgrade head
+          alembic check
+          pytest -q
+          alembic downgrade base
+          alembic upgrade head
+      - name: Container build and HTTP verification
+        run: |
+          docker compose up --build --wait --wait-timeout 180
+          python scripts/smoke.py
+      - name: Container logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop test containers
+        if: always()
+        run: docker compose down

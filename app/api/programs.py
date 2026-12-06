@@ -1,6 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Path
 from sqlalchemy import select
 
+from app import examples
 from app.api.dependencies import Db, require_admin
 from app.models import Program
 from app.schemas import ProgramCreate, ProgramResponse
@@ -17,8 +20,21 @@ def create_program(payload: ProgramCreate, session: Db):
     return program
 
 
-@router.put("/{program_id}/publish", response_model=ProgramResponse)
-def publish_program(program_id: str, session: Db):
+@router.put(
+    "/{program_id}/publish",
+    response_model=ProgramResponse,
+    responses={200: {"content": {"application/json": {"example": examples.PUBLISHED_PROGRAM}}}},
+)
+def publish_program(
+    program_id: Annotated[
+        str,
+        Path(
+            examples=["prg_draft_12_14"],
+            description="ID программы. В seed это готовый к публикации черновик.",
+        ),
+    ],
+    session: Db,
+):
     program = session.scalar(select(Program).where(Program.id == program_id).with_for_update())
     if program is None:
         raise HTTPException(status_code=404, detail="Program not found")

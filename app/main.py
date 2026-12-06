@@ -7,6 +7,7 @@ from app.api import auth, materials, programs, stats
 from app.api.dependencies import Db
 from app.config import Settings
 from app.database import make_session_factory
+from app.schemas import HealthResponse
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -24,7 +25,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for router in (auth.router, programs.router, materials.router, stats.router):
         app.include_router(router, prefix="/api/v1")
 
-    @app.get("/health", tags=["Service"])
+    @app.get("/health", tags=["Service"], response_model=HealthResponse)
     def health(session: Db):
         session.execute(text("SELECT 1"))
         return {"status": "ok"}

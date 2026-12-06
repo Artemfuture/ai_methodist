@@ -1,5 +1,7 @@
 # Административный API образовательной платформы
 
+[![Tests and Compose smoke](https://github.com/Artemfuture/ai_methodist/actions/workflows/ci.yml/badge.svg)](https://github.com/Artemfuture/ai_methodist/actions/workflows/ci.yml)
+
 Тестовое задание на Python 3.11: регистрация специалистов, JWT-вход, создание и публикация образовательных программ, привязка материалов и статистика занятий. Данные хранятся в PostgreSQL. Каталог для специалистов, проведение занятий и AI-методист относятся к другим сервисам и здесь не реализуются.
 
 ## Быстрый запуск
@@ -214,6 +216,6 @@ Smoke требует свежих seed-данных и создаёт допол
 
 ## Перед сдачей
 
-Опубликуйте содержимое этой папки в отдельном репозитории. Проверьте отсутствие `.env`, виртуального окружения и личных документов. По условию задания ссылку на репозиторий нужно добавить в блок резюме «О себе».
+Репозиторий: <https://github.com/Artemfuture/ai_methodist>. `.env`, виртуальное окружение и личные документы в Git не входят. По условию задания ссылку на репозиторий нужно добавить в блок резюме «О себе».
 
 Технические справочники: [FastAPI JWT](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/), [SQLAlchemy PostgreSQL](https://docs.sqlalchemy.org/en/20/dialects/postgresql.html), [Alembic](https://alembic.sqlalchemy.org/en/latest/tutorial.html).
